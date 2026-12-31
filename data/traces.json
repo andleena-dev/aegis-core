@@ -1,0 +1,10 @@
+[
+  {
+    "id": "fbea8d5e",
+    "at": "2026-12-31T08:24:08.719Z",
+    "stage": 2,
+    "status": 200,
+    "durationMs": 2302,
+    "preview": "Diagnose tail latency spike on Redis pool"
+  }
+]
