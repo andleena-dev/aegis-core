@@ -9,13 +9,7 @@ Interactive 3D scroll-story architecture showcase built with Three.js, GSAP Scro
 - **Zero Exposed Secrets**: Client-side diagnostics run with deterministic fallbacks so production LLM calls can be routed behind a server/edge worker.
 
 ## Run Locally
-Serve the folder over HTTP (required for ES modules):
+Start the Node.js backend (required for ES modules, live SSE telemetry, and chaos controls):
 
 ```bash
-python -m http.server 5500
-```
-## Preview
-
-| Desktop | Mobile |
-| :---: | :---: |
-| ![Aegis Core Desktop Preview](assets/desktop-preview.jpg) | ![Aegis Core Mobile Preview](assets/mobile-preview.jpg) |
+node server.mjs
