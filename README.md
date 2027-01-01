@@ -19,3 +19,4 @@ Start the Node.js backend (required for ES modules, live SSE telemetry, and chao
 
 ```bash
 node server.mjs
+```
