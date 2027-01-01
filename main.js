@@ -287,6 +287,7 @@ function appendMsg(text, sender) {
   div.textContent = text;
   log.appendChild(div);
   log.scrollTop = log.scrollHeight;
+  return div;
 }
 
 function replyFor(query) {
@@ -304,7 +305,7 @@ function replyFor(query) {
   return `[${current}] Aegis Core coordinates edge filtering, burst pacing, and mTLS verification without central bottlenecks.`;
 }
 
-async function askAegis(query) {
+async function askAegis(query, onToken) {
   const hud = {
     layer: hudLayer?.textContent || '',
     latency: hudLatency?.textContent || '',
@@ -316,11 +317,50 @@ async function askAegis(query) {
     const res = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: query, stage: activeStage, hud })
+      body: JSON.stringify({ message: query, stage: activeStage, hud, stream: true })
     });
     if (!res.ok) return replyFor(query);
-    const data = await res.json();
-    return data?.reply || replyFor(query);
+
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('text/event-stream') || !res.body) {
+      const data = await res.json();
+      const text = data?.reply || replyFor(query);
+      onToken?.(text);
+      return text;
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let streamedText = '';
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        const raw = line.slice(6).trim();
+        if (!raw || raw === '[DONE]') continue;
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed?.reply) {
+            streamedText = parsed.reply;
+            onToken?.(streamedText);
+          } else if (parsed?.token) {
+            streamedText += parsed.token;
+            onToken?.(streamedText);
+          }
+        } catch {
+          // ignore partial SSE fragment
+        }
+      }
+    }
+
+    return streamedText.trim() || replyFor(query);
   } catch {
     return replyFor(query);
   }
@@ -328,8 +368,16 @@ async function askAegis(query) {
 
 async function submitQuery(text) {
   appendMsg(text, 'user');
-  const reply = await askAegis(text);
-  appendMsg(reply, 'bot');
+  const botBubble = appendMsg('Thinking...', 'bot');
+  const reply = await askAegis(text, (partial) => {
+    if (!botBubble || !log) return;
+    botBubble.textContent = partial;
+    log.scrollTop = log.scrollHeight;
+  });
+  if (botBubble && log) {
+    botBubble.textContent = reply;
+    log.scrollTop = log.scrollHeight;
+  }
 }
 
 toggleBtn?.addEventListener('click', () => {
