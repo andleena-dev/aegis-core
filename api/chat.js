@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { CircuitBreaker, buildDiagnosticContext } from '../lib/diagnostics.js';
 
-const MODEL = 'gemini-3.5-flash-lite';
+const MODEL = 'gemini-2.5-flash';
 const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:streamGenerateContent?alt=sse`;
 const breaker = new CircuitBreaker({ failureThreshold: 3, cooldownMs: 15000 });
 
@@ -68,7 +68,7 @@ export default async function handler(req, res) {
     breakerState: breaker.snapshot()
   });
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
     return res.status(503).json({
       fallback: true,
@@ -163,6 +163,7 @@ export default async function handler(req, res) {
       `data: ${JSON.stringify({
         done: true,
         reply: finalReply,
+        source: 'gemini',
         stage: ctx.stage,
         breaker: breaker.snapshot(),
         requestId,
