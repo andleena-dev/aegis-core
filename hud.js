@@ -856,3 +856,34 @@ window.addEventListener('DOMContentLoaded', () => {
   `;
   document.head.appendChild(s);
 })();
+// === AEGIS DRAWER OVERLAP FIX ===
+(() => {
+  const s = document.createElement('style');
+  s.id = 'aegis-drawer-overlap-fix';
+  s.textContent = `
+    body.aegis-drawer-open #aegis-telemetry-hud {
+      opacity: 0.12 !important;
+      pointer-events: none !important;
+      transition: opacity 180ms ease;
+    }
+    body.aegis-drawer-open #aegis-telemetry-hud:hover {
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+  `;
+  document.head.appendChild(s);
+
+  let wasOpen = false;
+  const syncDrawerState = () => {
+    const drawer = document.querySelector('.copilot-drawer.open, .copilot-drawer.is-open, .aegis-drawer.open, [data-open="true"][class*="drawer"]');
+    const visible = !!(drawer && drawer.getBoundingClientRect().width > 120 && drawer.getBoundingClientRect().height > 160 && getComputedStyle(drawer).display !== 'none' && getComputedStyle(drawer).visibility !== 'hidden');
+    document.body.classList.toggle('aegis-drawer-open', visible);
+    const hud = document.getElementById('aegis-telemetry-hud');
+    if (hud && visible && !wasOpen) hud.classList.add('aegis-collapsed');
+    if (hud && !visible && wasOpen) hud.classList.remove('aegis-collapsed');
+    wasOpen = visible;
+  };
+
+  new MutationObserver(syncDrawerState).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'data-open'] });
+  setInterval(syncDrawerState, 500);
+})();
