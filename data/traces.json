@@ -1,5 +1,167 @@
 [
   {
+    "id": "c5a270bf",
+    "at": "2026-12-31T16:32:57.425Z",
+    "stage": 0,
+    "status": 200,
+    "durationMs": 2035,
+    "chaos": "clear",
+    "preview": "How does adaptive limiter handle traffic spikes?"
+  },
+  {
+    "id": "806490a2",
+    "at": "2026-12-31T16:32:38.626Z",
+    "stage": 0,
+    "status": 200,
+    "durationMs": 1260,
+    "chaos": "clear",
+    "preview": "hello"
+  },
+  {
+    "id": "9f96f7a2",
+    "at": "2026-12-31T16:15:01.376Z",
+    "stage": 0,
+    "status": 200,
+    "durationMs": 4653,
+    "chaos": "clear",
+    "preview": "Explain zero-trust mesh hop verification."
+  },
+  {
+    "id": "2916043c",
+    "at": "2026-12-31T16:14:59.364Z",
+    "stage": 0,
+    "status": 200,
+    "durationMs": 5601,
+    "chaos": "clear",
+    "preview": "How does perimeter shield cut cold latency?"
+  },
+  {
+    "id": "3685b42e",
+    "at": "2026-12-31T16:14:57.103Z",
+    "stage": 0,
+    "status": 200,
+    "durationMs": 1549,
+    "chaos": "clear",
+    "preview": "How does adaptive limiter handle traffic spikes?"
+  },
+  {
+    "id": "f2a6e2e0",
+    "at": "2026-12-31T16:08:53.143Z",
+    "stage": 0,
+    "status": 200,
+    "durationMs": 1654,
+    "chaos": "clear",
+    "preview": "hello"
+  },
+  {
+    "id": "0ca03386",
+    "at": "2026-12-31T12:00:14.460Z",
+    "stage": 0,
+    "status": 502,
+    "durationMs": 173,
+    "chaos": "clear",
+    "preview": "hello"
+  },
+  {
+    "id": "f6ab757c",
+    "at": "2026-12-31T11:59:20.803Z",
+    "stage": 0,
+    "status": 502,
+    "durationMs": 250,
+    "chaos": "clear",
+    "preview": "hello"
+  },
+  {
+    "id": "fb667795",
+    "at": "2026-12-31T11:57:16.665Z",
+    "stage": 0,
+    "status": 503,
+    "durationMs": 0,
+    "chaos": "clear",
+    "preview": "probe"
+  },
+  {
+    "id": "241ff401",
+    "at": "2026-12-31T11:56:13.954Z",
+    "stage": 0,
+    "status": 503,
+    "durationMs": 2,
+    "chaos": "clear",
+    "preview": "probe"
+  },
+  {
+    "id": "bda9ed7b",
+    "at": "2026-12-31T11:54:32.695Z",
+    "stage": 0,
+    "status": 503,
+    "durationMs": 0,
+    "chaos": "upstream_503",
+    "preview": "blocked"
+  },
+  {
+    "id": "17d988c5",
+    "at": "2026-12-31T11:54:32.692Z",
+    "stage": 0,
+    "status": 503,
+    "durationMs": 0,
+    "chaos": "upstream_503",
+    "preview": "trip"
+  },
+  {
+    "id": "770487e7",
+    "at": "2026-12-31T11:54:32.687Z",
+    "stage": 0,
+    "status": 503,
+    "durationMs": 0,
+    "chaos": "upstream_503",
+    "preview": "trip"
+  },
+  {
+    "id": "32e23b09",
+    "at": "2026-12-31T11:54:32.681Z",
+    "stage": 0,
+    "status": 503,
+    "durationMs": 128,
+    "chaos": "upstream_503",
+    "preview": "trip"
+  },
+  {
+    "id": "23139a0a",
+    "at": "2026-12-31T11:52:20.875Z",
+    "stage": 0,
+    "status": 503,
+    "durationMs": 123,
+    "chaos": "upstream_503",
+    "preview": "blocked"
+  },
+  {
+    "id": "c30104f9",
+    "at": "2026-12-31T11:51:43.924Z",
+    "stage": 0,
+    "status": 503,
+    "durationMs": 122,
+    "chaos": "upstream_503",
+    "preview": "test"
+  },
+  {
+    "id": "13f67163",
+    "at": "2026-12-31T11:51:43.788Z",
+    "stage": 0,
+    "status": 503,
+    "durationMs": 135,
+    "chaos": "upstream_503",
+    "preview": "test"
+  },
+  {
+    "id": "ad39da6e",
+    "at": "2026-12-31T11:51:20.516Z",
+    "stage": 0,
+    "status": 503,
+    "durationMs": 127,
+    "chaos": "upstream_503",
+    "preview": "test"
+  },
+  {
     "id": "fbea8d5e",
     "at": "2026-12-31T08:24:08.719Z",
     "stage": 2,
