@@ -21,7 +21,7 @@ async function fetchGeminiStream(apiKey, systemPrompt, message, signal) {
   const payload = {
     systemInstruction: { parts: [{ text: systemPrompt }] },
     contents: [{ role: 'user', parts: [{ text: message }] }],
-    generationConfig: { maxOutputTokens: 360 }
+    generationConfig: { maxOutputTokens: 1400 }
   };
 
   let lastErr = null;
@@ -89,7 +89,7 @@ export default async function handler(req, res) {
   }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 16000);
+  const timer = setTimeout(() => controller.abort(), 25000);
 
   try {
     const upstream = await fetchGeminiStream(
