@@ -229,4 +229,257 @@ if (gsap && ScrollTrigger) {
       .to(outerShell.scale, { x: 1.35, y: 1.35, z: 1.35, duration: 1 }, 0)
       .to(ringOne.position, { z: 0.8, duration: 1 }, 0.35)
       .to(coreGroup.position, { x: -1.6, y: -0.15, z: 0.4, duration: 1 }, 1)
-      .to(ringTwo.scale, { x: 1.45, y: 1.45, z: 1.45, duration: 1
+      .to(ringTwo.scale, { x: 1.45, y: 1.45, z: 1.45, duration: 1 }, 1)
+      .to(innerCore.scale, { x: 1.25, y: 1.25, z: 1.25, duration: 1 }, 2)
+      .to(coreGroup.position, { x: 0, y: 0, z: 1.1, duration: 1 }, 2);
+  }
+
+  const panels = document.querySelectorAll('.panel[data-stage]');
+  panels.forEach((panel) => {
+    const stageNum = Number(panel.getAttribute('data-stage')) || 0;
+
+    ScrollTrigger.create({
+      trigger: panel,
+      start: 'top center',
+      end: 'bottom center',
+      onEnter: () => applyStage(stageNum),
+      onEnterBack: () => applyStage(stageNum)
+    });
+
+    if (stageNum === 0 || prefersReducedMotion) return;
+    const items = panel.querySelectorAll('h2, p');
+    gsap.from(items, {
+      y: 40,
+      opacity: 0,
+      duration: 0.9,
+      stagger: 0.15,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: panel,
+        start: 'top 72%',
+        toggleActions: 'play none none reverse'
+      }
+    });
+  });
+}
+
+// Aegis diagnostics drawer
+const toggleBtn = document.querySelector('.copilot-toggle');
+const drawer = document.querySelector('.copilot-drawer');
+const closeBtn = document.querySelector('.copilot-close');
+const form = document.querySelector('.copilot-form');
+const input = form?.querySelector('input');
+const log = document.querySelector('.copilot-log');
+const chips = document.querySelectorAll('.copilot-chips button');
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatMarkdownLight(raw) {
+  const cleaned = String(raw || '').replace(/```[a-zA-Z]*\n?/g, '').replace(/```/g, '');
+  const lines = cleaned.split('\n');
+  const out = [];
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed) {
+      out.push('<br>');
+      continue;
+    }
+    if (trimmed === '---') {
+      out.push('<hr style="border:0;border-top:1px solid rgba(125,211,252,0.22);margin:8px 0;">');
+      continue;
+    }
+    const headingMatch = trimmed.match(/^#{1,4}\s+(.*)$/);
+    if (headingMatch) {
+      const h = escapeHtml(headingMatch[1]).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      out.push(`<div style="font-weight:700;color:#7dd3fc;margin:8px 0 4px;">${h}</div>`);
+      continue;
+    }
+    const bulletMatch = trimmed.match(/^[-*]\s+(.*)$/);
+    if (bulletMatch) {
+      const b = escapeHtml(bulletMatch[1]).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      out.push(`<div style="padding-left:12px;margin:2px 0;">• ${b}</div>`);
+      continue;
+    }
+    const p = escapeHtml(trimmed).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    out.push(`<div style="margin:2px 0;">${p}</div>`);
+  }
+
+  return out.join('');
+}
+
+function setDrawerOpen(open) {
+  if (!drawer || !toggleBtn) return;
+  drawer.classList.toggle('is-open', open);
+  drawer.setAttribute('aria-hidden', String(!open));
+  toggleBtn.setAttribute('aria-expanded', String(open));
+  if (open) input?.focus();
+}
+
+function appendMsg(text, sender, isHtml = false) {
+  if (!log) return;
+  const div = document.createElement('div');
+  div.className = `msg ${sender}`;
+  if (isHtml) {
+    div.innerHTML = text;
+  } else {
+    div.textContent = text;
+  }
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+  return div;
+}
+
+function replyFor(query) {
+  const q = query.toLowerCase();
+  if (q.includes('shield') || q.includes('perimeter') || q.includes('edge') || q.includes('latency')) {
+    return 'Perimeter Shield drops malformed packets at PoP edges, keeping origin workers off cold TLS handshakes.';
+  }
+  if (q.includes('spike') || q.includes('limit') || q.includes('burst')) {
+    return 'Adaptive Limiter pairs sliding windows with token debt so sudden bursts degrade gracefully instead of cascading.';
+  }
+  if (q.includes('mesh') || q.includes('trust') || q.includes('hop')) {
+    return 'Zero-Trust Mesh rotates short-lived mTLS identities per hop and enforces policy before payload deserialization.';
+  }
+  const current = stagePalette[activeStage]?.label || 'Stage 0 · Core';
+  return `[${current}] Aegis Core coordinates edge filtering, burst pacing, and mTLS verification without central bottlenecks.`;
+}
+
+async function askAegis(query, onToken) {
+  const hud = {
+    layer: hudLayer?.textContent || '',
+    latency: hudLatency?.textContent || '',
+    rps: hudRps?.textContent || '',
+    blocked: hudBlocked?.textContent || ''
+  };
+
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: query, stage: activeStage, hud, stream: true })
+    });
+    if (!res.ok) return replyFor(query);
+
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('text/event-stream') || !res.body) {
+      const data = await res.json();
+      const text = data?.reply || replyFor(query);
+      onToken?.(text);
+      return text;
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let streamedText = '';
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        const raw = line.slice(6).trim();
+        if (!raw || raw === '[DONE]') continue;
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed?.reply) {
+            streamedText = parsed.reply;
+            onToken?.(streamedText);
+          } else if (parsed?.token) {
+            streamedText += parsed.token;
+            onToken?.(streamedText);
+          }
+        } catch {
+          // ignore partial SSE fragment
+        }
+      }
+    }
+
+    return streamedText.trim() || replyFor(query);
+  } catch {
+    return replyFor(query);
+  }
+}
+
+async function submitQuery(text) {
+  appendMsg(text, 'user');
+  const botBubble = appendMsg('Thinking...', 'bot');
+  const reply = await askAegis(text, (partial) => {
+    if (!botBubble || !log) return;
+    botBubble.innerHTML = formatMarkdownLight(partial);
+    log.scrollTop = log.scrollHeight;
+  });
+  if (botBubble && log) {
+    botBubble.innerHTML = formatMarkdownLight(reply);
+    log.scrollTop = log.scrollHeight;
+  }
+}
+
+toggleBtn?.addEventListener('click', () => {
+  const isOpen = drawer?.classList.contains('is-open');
+  setDrawerOpen(!isOpen);
+});
+
+closeBtn?.addEventListener('click', () => setDrawerOpen(false));
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && drawer?.classList.contains('is-open')) {
+    setDrawerOpen(false);
+  }
+});
+
+chips.forEach((chip) => {
+  chip.addEventListener('click', () => {
+    const q = chip.getAttribute('data-q');
+    if (!q) return;
+    setDrawerOpen(true);
+    submitQuery(q);
+  });
+});
+
+form?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const text = input?.value.trim();
+  if (!text) return;
+  input.value = '';
+  submitQuery(text);
+});
+
+function tick() {
+  const t = clock.getElapsedTime();
+  const burstFactor = performance.now() < burstUntil ? 2.4 : 1;
+
+  if (!prefersReducedMotion) {
+    innerCore.rotation.y = t * 0.35 * spinBoost * burstFactor;
+    innerCore.rotation.x = t * 0.18 * spinBoost * burstFactor;
+
+    outerShell.rotation.y = -t * 0.18 * burstFactor;
+    ringOne.rotation.z = t * 0.25 * spinBoost * burstFactor;
+    ringTwo.rotation.z = -t * 0.2 * spinBoost * burstFactor;
+
+    coreGroup.rotation.y += (mouse.x * 0.35 - coreGroup.rotation.y) * 0.05;
+    coreGroup.rotation.x += (mouse.y * 0.25 - coreGroup.rotation.x) * 0.05;
+  }
+
+  if (!gsap || !ScrollTrigger) {
+    const maxScroll = Math.max(1, document.body.scrollHeight - window.innerHeight);
+    if (progressBar) progressBar.style.width = `${(window.scrollY / maxScroll) * 100}%`;
+  }
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+
+tick();
