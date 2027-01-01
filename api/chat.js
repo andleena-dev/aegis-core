@@ -21,7 +21,7 @@ async function fetchGeminiStream(apiKey, systemPrompt, message, signal) {
   const payload = {
     systemInstruction: { parts: [{ text: systemPrompt }] },
     contents: [{ role: 'user', parts: [{ text: message }] }],
-    generationConfig: { temperature: 0.3, maxOutputTokens: 360 }
+    generationConfig: { maxOutputTokens: 360 }
   };
 
   let lastErr = null;
