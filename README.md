@@ -1,5 +1,11 @@
 # Aegis Core
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-2ea44f)](https://aegis-core-andleena.onrender.com)
+
+**Live App:** [https://aegis-core-andleena.onrender.com](https://aegis-core-andleena.onrender.com)
+
+> Note: Hosted on Render Free Tier — first load after idle time can take up to ~50 seconds to wake up.
+
 Interactive 3D scroll-story architecture showcase built with Three.js, GSAP ScrollTrigger, and a stage-aware diagnostics drawer.
 
 ## Highlights
