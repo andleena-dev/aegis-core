@@ -281,8 +281,16 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+function formatInlineBold(escapedText) {
+  return escapedText
+    .replace(/\*\*([\s\S]+?)\*\*/g, '<strong style="color:#e0f2fe;font-weight:700;">$1</strong>')
+    .replace(/\*\*/g, '');
+}
+
 function formatMarkdownLight(raw) {
-  const cleaned = String(raw || '').replace(/```[a-zA-Z]*\n?/g, '').replace(/```/g, '');
+  const cleaned = String(raw || '')
+    .replace(/```[a-zA-Z]*\n?/g, '')
+    .replace(/```/g, '');
   const lines = cleaned.split('\n');
   const out = [];
 
@@ -298,17 +306,17 @@ function formatMarkdownLight(raw) {
     }
     const headingMatch = trimmed.match(/^#{1,4}\s+(.*)$/);
     if (headingMatch) {
-      const h = escapeHtml(headingMatch[1]).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      const h = formatInlineBold(escapeHtml(headingMatch[1]));
       out.push(`<div style="font-weight:700;color:#7dd3fc;margin:8px 0 4px;">${h}</div>`);
       continue;
     }
     const bulletMatch = trimmed.match(/^[-*]\s+(.*)$/);
     if (bulletMatch) {
-      const b = escapeHtml(bulletMatch[1]).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      const b = formatInlineBold(escapeHtml(bulletMatch[1]));
       out.push(`<div style="padding-left:12px;margin:2px 0;">• ${b}</div>`);
       continue;
     }
-    const p = escapeHtml(trimmed).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    const p = formatInlineBold(escapeHtml(trimmed));
     out.push(`<div style="margin:2px 0;">${p}</div>`);
   }
 
